@@ -153,9 +153,6 @@ fieldset.plain:disabled{opacity:.45}
 .kvthumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--sunken);display:block}
 .kvimg{max-width:100%;max-height:60vh;border-radius:10px;border:1px solid var(--line);justify-self:start;cursor:zoom-in}
 .preview{max-width:260px;max-height:200px;border-radius:8px;border:1px solid var(--line);margin-top:6px}
-.subtabs{display:flex;gap:4px;background:var(--sunken);padding:4px;border-radius:999px;width:max-content;max-width:100%}
-.subtabs a{padding:6px 16px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:.9rem}
-.subtabs a[aria-current="page"]{background:var(--accent);color:#fff;font-weight:600}
 .confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px;border-radius:8px;background:var(--danger-bg);color:var(--danger);font-size:.9rem}
 @media (max-width:560px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}.dlg{padding:18px}.brand span{display:none}}
 </style>
@@ -166,8 +163,9 @@ fieldset.plain:disabled{opacity:.45}
     <div class="brand"><h1>Creative Request Desk</h1><span>Tim Creative · Rockstar</span></div>
     <nav class="tabs" aria-label="Halaman">
       <a href="#request" id="tab-request">Request design</a>
-      <a href="#database" id="tab-database">Database</a>
+      <a href="#database" id="tab-database">Database Design</a>
       <a href="#kv" id="tab-kv">Approval KV</a>
+      <a href="#database-kv" id="tab-kvdb">Database KV Approval</a>
     </nav>
   </div>
 </header>
@@ -178,12 +176,12 @@ fieldset.plain:disabled{opacity:.45}
   <section class="view" id="view-request">
     <div class="intro">
       <h2>Request design baru</h2>
-      <p>Isi brief selengkap mungkin. Setelah dikirim, request masuk ke database dan supervisor Tim Creative akan menunjuk PIC. Pantau progresnya di tab Database.</p>
+      <p>Isi brief selengkap mungkin. Setelah dikirim, request masuk ke database dan supervisor Tim Creative akan menunjuk PIC. Pantau progresnya di tab Database Design.</p>
     </div>
     <div class="notice ok" id="sent" hidden>
       <strong>Request terkirim.</strong>
       <span>Kode request kamu <span class="mono" id="sent-code"></span>. <span id="sent-extra"></span></span>
-      <div class="actions" style="margin-top:8px"><a class="btn sm" href="#database" style="text-decoration:none">Lihat di Database</a><button class="btn ghost sm" type="button" id="new-again">Request design lain</button></div>
+      <div class="actions" style="margin-top:8px"><a class="btn sm" href="#database" style="text-decoration:none">Lihat di Database Design</a><button class="btn ghost sm" type="button" id="new-again">Request design lain</button></div>
     </div>
 
     <form id="brief" novalidate>
@@ -245,7 +243,7 @@ fieldset.plain:disabled{opacity:.45}
 
   <section class="view" id="view-database" hidden>
     <div class="intro">
-      <h2>Database request</h2>
+      <h2>Database Design</h2>
       <p id="db-sub">Semua request design, PIC, dan progresnya. Klik baris untuk melihat brief lengkap.</p>
     </div>
     <div class="stats">
@@ -283,16 +281,12 @@ fieldset.plain:disabled{opacity:.45}
       <h2>Approval KV</h2>
       <p>Ajukan key visual (KV) untuk di-approve sebelum dipakai. Semua pengajuan menunggu approval Tim Brand; setelah disetujui langsung berstatus Completed (tidak diproses Tim Design).</p>
     </div>
-    <nav class="subtabs" aria-label="Approval KV">
-      <a href="#kv" id="sub-form">Ajukan KV</a>
-      <a href="#kv-list" id="sub-list">Daftar approval</a>
-    </nav>
 
     <div id="kv-formbox" class="view">
       <div class="notice ok" id="kv-sent" hidden>
         <strong>Pengajuan terkirim.</strong>
         <span>Kode pengajuan kamu <span class="mono" id="kv-sent-code"></span>. <span id="kv-sent-extra"></span></span>
-        <div class="actions" style="margin-top:8px"><a class="btn sm" href="#kv-list" style="text-decoration:none">Lihat daftar approval</a><button class="btn ghost sm" type="button" id="kv-again">Ajukan KV lain</button></div>
+        <div class="actions" style="margin-top:8px"><a class="btn sm" href="#database-kv" style="text-decoration:none">Lihat di Database KV Approval</a><button class="btn ghost sm" type="button" id="kv-again">Ajukan KV lain</button></div>
       </div>
       <form id="kv-form" novalidate>
         <fieldset>
@@ -343,7 +337,12 @@ fieldset.plain:disabled{opacity:.45}
       </form>
     </div>
 
-    <div id="kv-listbox" class="view" hidden>
+  </section>
+  <section class="view" id="view-kvdb" hidden>
+    <div class="intro">
+      <h2>Database KV Approval</h2>
+      <p>Semua pengajuan KV beserta status approval Brand-nya. Klik baris untuk melihat gambar KV dan memberi keputusan.</p>
+    </div>
       <div class="stats">
         <button class="stat" type="button" data-kf="all" aria-pressed="true"><b id="kc-all">0</b><span>Semua pengajuan</span></button>
         <button class="stat s-prog" type="button" data-kf="pending" aria-pressed="false"><b id="kc-pending">0</b><span>Menunggu approval Brand</span></button>
@@ -356,9 +355,8 @@ fieldset.plain:disabled{opacity:.45}
           <thead><tr><th>KV</th><th>Kode</th><th>Objective</th><th>Brand</th><th>Placement</th><th>Timeline</th><th>Requester</th><th>Status</th></tr></thead>
           <tbody id="kv-rows"></tbody>
         </table>
-        <div class="empty" id="kv-empty"><h3 id="kv-empty-h">Belum ada pengajuan</h3><p id="kv-empty-p">Pengajuan dari tab "Ajukan KV" akan muncul di sini.</p></div>
+        <div class="empty" id="kv-empty"><h3 id="kv-empty-h">Belum ada pengajuan</h3><p id="kv-empty-p">Pengajuan dari tab "Approval KV" akan muncul di sini.</p></div>
       </div>
-    </div>
   </section>
 </main>
 
@@ -512,11 +510,8 @@ async function del(col, id){
 /* ---------- routing ---------- */
 function route(){
   const h = location.hash;
-  const v = h === "#database" ? "database" : (h === "#kv" || h === "#kv-list") ? "kv" : "request";
-  for (const n of ["request","database","kv"]) { $("view-"+n).hidden = v !== n; $("tab-"+n).setAttribute("aria-current", v === n ? "page" : "false"); }
-  const list = h === "#kv-list";
-  $("kv-formbox").hidden = list; $("kv-listbox").hidden = !list;
-  $("sub-form").setAttribute("aria-current", list ? "false" : "page"); $("sub-list").setAttribute("aria-current", list ? "page" : "false");
+  const v = h === "#database" ? "database" : h === "#kv" ? "kv" : h === "#database-kv" ? "kvdb" : "request";
+  for (const n of ["request","database","kv","kvdb"]) { $("view-"+n).hidden = v !== n; $("tab-"+n).setAttribute("aria-current", v === n ? "page" : "false"); }
 }
 addEventListener("hashchange", route); route();
 
@@ -789,7 +784,7 @@ function renderKV(){
   }).join("");
   $("kv-empty").hidden = list.length > 0;
   $("kv-empty-h").textContent = rs.length ? "Tidak ada yang cocok" : "Belum ada pengajuan";
-  $("kv-empty-p").textContent = rs.length ? "Ubah filter atau kata kunci pencarian." : 'Pengajuan dari tab "Ajukan KV" akan muncul di sini.';
+  $("kv-empty-p").textContent = rs.length ? "Ubah filter atau kata kunci pencarian." : 'Pengajuan dari tab "Approval KV" akan muncul di sini.';
   if (S.kvOpen && $("kv-dlg").open) fillKV(S.kvOpen, true);
 }
 document.querySelectorAll("[data-kf]").forEach(b => b.addEventListener("click", () => { S.kvFilter = b.dataset.kf; renderKV(); }));
