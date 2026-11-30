@@ -454,7 +454,7 @@ fieldset.plain:disabled{opacity:.45}
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy, where } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* ============ 1. ISI DENGAN CONFIG FIREBASE KAMU ============ */
 const firebaseConfig = {
@@ -496,14 +496,16 @@ function pullLocal(){
   S.kv = Object.entries(d.kvApprovals || {}).map(([id,v]) => ({id, ...v})).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||""));
   S.assign = d.assignments || {}; S.team = (d.team && d.team.members) || []; S.gotReq = true; render();
 }
+// Pengajuan KV disimpan di koleksi "settings" (sudah diizinkan rules) dengan kind:"kv", jadi tidak perlu rules baru.
+const fsCol = col => col === "kvApprovals" ? "settings" : col;
 async function put(col, id, data, merge = false){
-  if (configured) return setDoc(doc(db, col, id), data, merge ? {merge:true} : undefined);
+  if (configured) return setDoc(doc(db, fsCol(col), id), col === "kvApprovals" ? {...data, kind:"kv"} : data, merge ? {merge:true} : undefined);
   const d = loadLocal();
   if (col === "settings") d.team = data; else { d[col] = d[col] || {}; d[col][id] = merge ? {...d[col][id], ...data} : data; }
   saveLocal(d); pullLocal();
 }
 async function del(col, id){
-  if (configured) return deleteDoc(doc(db, col, id));
+  if (configured) return deleteDoc(doc(db, fsCol(col), id));
   const d = loadLocal(); if (d[col]) delete d[col][id]; saveLocal(d); pullLocal();
 }
 
@@ -760,7 +762,7 @@ kvForm.addEventListener("submit", async e => {
     scrollTo({top:0, behavior:"smooth"});
   } catch (err) {
     msg.className = "msg err";
-    msg.textContent = err.message === "image-too-big" ? "Gambar terlalu besar, coba file yang lebih kecil." : err.code === "permission-denied" ? "Ditolak database: tambahkan aturan kvApprovals di Firestore Rules (lihat firestore.rules)." : "Gagal mengirim (" + (err.code || err.message || "error") + "). Coba lagi.";
+    msg.textContent = err.message === "image-too-big" ? "Gambar terlalu besar, coba file yang lebih kecil." : err.code === "permission-denied" ? "Ditolak database. Cek Firestore Rules (lihat firestore.rules)." : "Gagal mengirim (" + (err.code || err.message || "error") + "). Coba lagi.";
   } finally { $("k-submit").disabled = false; }
 });
 $("kv-again").addEventListener("click", () => { $("kv-sent").hidden = true; kvForm.hidden = false; $("k-requester").focus(); });
@@ -848,7 +850,7 @@ if (!configured) {
   const fail = e => showConn("Koneksi ke database gagal (" + e.code + "). Cek firestore.rules dan konfigurasi.");
   onSnapshot(query(collection(db,"requests"), orderBy("createdAt","desc")), s => { S.requests = s.docs.map(d => ({id:d.id, ...d.data()})); S.gotReq = true; render(); }, fail);
   onSnapshot(collection(db,"assignments"), s => { const m = {}; s.docs.forEach(d => m[d.id] = d.data()); S.assign = m; render(); }, fail);
-  onSnapshot(query(collection(db,"kvApprovals"), orderBy("createdAt","desc")), s => { S.kv = s.docs.map(d => ({id:d.id, ...d.data()})); render(); }, fail);
+  onSnapshot(query(collection(db,"settings"), where("kind","==","kv")), s => { S.kv = s.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (b.createdAt||"").localeCompare(a.createdAt||"")); render(); }, fail);
   onSnapshot(doc(db,"settings","team"), s => { S.team = (s.exists() && Array.isArray(s.data().members)) ? s.data().members.slice() : []; render(); }, fail);
 }
 </script>

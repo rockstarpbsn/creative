@@ -5,6 +5,5 @@ service cloud.firestore {
     match /requests/{id}     { allow read, write: if true; }
     match /assignments/{id}  { allow read, write: if true; }
     match /settings/{id}     { allow read, write: if true; }
-    match /kvApprovals/{id}  { allow read, write: if true; }
   }
 }
